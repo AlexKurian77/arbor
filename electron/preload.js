@@ -9,11 +9,11 @@ contextBridge.exposeInMainWorld('api', {
   getInfo: () => ipcRenderer.invoke('system:getInfo'),
   
   // Hermes AI
-  toggleHermes: (enable) => ipcRenderer.invoke('hermes:toggle', enable),
+  toggleHermes: (enable, openAiKey) => ipcRenderer.invoke('hermes:toggle', enable, openAiKey),
   scoreFounder: (founderId) => ipcRenderer.invoke('hermes:score', founderId),
   queryFounders: (queryText) => ipcRenderer.invoke('hermes:query', queryText),
   getPipeline: () => ipcRenderer.invoke('hermes:pipeline'),
-  chat: (message, history) => ipcRenderer.invoke('hermes:chat', message, history),
+  chat: (message, history, openAiKey) => ipcRenderer.invoke('hermes:chat', message, history, openAiKey),
   
   // Thesis
   getThesis: () => ipcRenderer.invoke('thesis:get'),

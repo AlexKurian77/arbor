@@ -11,6 +11,8 @@ export default function Settings() {
   const [notifNewSignals, setNotifNewSignals] = useState(true);
   const [notifWeeklyDigest, setNotifWeeklyDigest] = useState(false);
 
+  const [openAiKey, setOpenAiKey] = useState(() => localStorage.getItem('openAiKey') || '');
+
   const [githubConnected, setGithubConnected] = useState(true);
   const [crunchbaseConnected, setCrunchbaseConnected] = useState(true);
   const [arxivConnected, setArxivConnected] = useState(true);
@@ -27,7 +29,7 @@ export default function Settings() {
     } else {
       setHermesLoading(true);
       try {
-        const res = await window.api.toggleHermes(true);
+        const res = await window.api.toggleHermes(true, openAiKey);
         setHermesLoading(false);
         if (res.success) {
           setHermesConnected(true);
@@ -43,6 +45,7 @@ export default function Settings() {
 
   function handleSave(e) {
     e.preventDefault();
+    localStorage.setItem('openAiKey', openAiKey);
     setSaved(true);
     setTimeout(() => setSaved(false), 3000);
   }
@@ -84,6 +87,28 @@ export default function Settings() {
                   className={styles.input}
                   style={{ background: 'var(--color-surface)', color: 'var(--color-text-secondary)', cursor: 'not-allowed' }}
                 />
+              </div>
+            </div>
+          </Card>
+        </div>
+
+        {/* API Keys */}
+        <div className={styles.section}>
+          <h2 className={styles.sectionTitle}>API Credentials</h2>
+          <Card>
+            <div className={styles.grid}>
+              <div className={styles.formGroup}>
+                <label className={styles.label}>OpenAI API Key</label>
+                <input
+                  type="password"
+                  value={openAiKey}
+                  onChange={(e) => setOpenAiKey(e.target.value)}
+                  placeholder="sk-..."
+                  className={styles.input}
+                />
+                <div style={{ fontSize: '0.75rem', color: 'var(--color-text-secondary)', marginTop: 'var(--space-2)' }}>
+                  Your key is stored securely on your local machine and never transmitted anywhere except directly to OpenAI.
+                </div>
               </div>
             </div>
           </Card>

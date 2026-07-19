@@ -46,7 +46,8 @@ export default function ChatInterface() {
     setIsLoading(true);
 
     try {
-      const response = await window.api.chat(input, messages);
+      const openAiKey = localStorage.getItem('openAiKey') || '';
+      const response = await window.api.chat(input, messages, openAiKey);
       let assistantContent = '';
 
       if (response && response.success) {

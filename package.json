@@ -23,6 +23,7 @@
     "files": [
       "frontend/dist/**/*",
       "electron/**/*",
+      "!electron/.env",
       "package.json"
     ]
   },

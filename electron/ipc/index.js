@@ -60,7 +60,7 @@ function registerIpcHandlers() {
   });
 
   // Hermes helpers
-  async function handleHermes(action, data, history) {
+  async function handleHermes(action, data, history, openAiKey) {
     try {
       let prompt = '';
       if (action === 'score') {
@@ -72,7 +72,7 @@ function registerIpcHandlers() {
       } else if (action === 'chat') {
         prompt = `${data}\n\nIMPORTANT: Since this is a live conversation in the Chat Workspace, you MUST respond in the "chat" format (with 'type: "chat"', 'response': "your detailed markdown analysis...", 'referencedFounders': [...], 'toolsUsed': [...]). Do NOT return a raw 'query' or 'scoring' object. In the 'response' field, provide a comprehensive, deep-dive evaluation and analysis answering the user's request. First call list_founders, then call get_founder_dossier for each founder, check_claim_evidence, etc., as needed to load all necessary context, metrics, and facts before writing your analysis.`;
       }
-      const result = await runHermes(prompt, history);
+      const result = await runHermes(prompt, history, openAiKey);
       
       let cleanedResult = result;
       if (typeof result === 'string') {
@@ -142,20 +142,20 @@ function registerIpcHandlers() {
   ipcMain.handle('hermes:score', (e, id) => handleHermes('score', id));
   ipcMain.handle('hermes:query', (e, text) => handleHermes('query', text));
   ipcMain.handle('hermes:pipeline', () => handleHermes('pipeline'));
-  ipcMain.handle('hermes:chat', (e, text, history) => handleHermes('chat', text, history));
+  ipcMain.handle('hermes:chat', (e, text, history, openAiKey) => handleHermes('chat', text, history, openAiKey));
   ipcMain.handle('hermes:invoke', async (event, payload) => {
-    return handleHermes(payload.action, payload.data, payload.history);
+    return handleHermes(payload.action, payload.data, payload.history, payload.openAiKey);
   });
 
   const { exec } = require('child_process');
   
-  ipcMain.handle('hermes:toggle', async (e, enable) => {
+  ipcMain.handle('hermes:toggle', async (e, enable, openAiKey) => {
     if (enable) {
       if (hermesProcess) return { success: true, status: 'already running' };
       const localKey = process.env.HERMES_LOCAL_KEY || 'local-key';
-      const openAiKey = process.env.OPENAI_API_KEY || '';
+      const keyToUse = openAiKey || '';
       return new Promise((resolve) => {
-        hermesProcess = exec(`hermes config set API_SERVER_ENABLED true && hermes config set API_SERVER_KEY ${localKey} && hermes config set PROVIDER openai && hermes config set OPENAI_API_KEY ${openAiKey}`, (error) => {
+        hermesProcess = exec(`hermes config set API_SERVER_ENABLED true && hermes config set API_SERVER_KEY ${localKey} && hermes config set PROVIDER openai && hermes config set OPENAI_API_KEY ${keyToUse}`, (error) => {
           if (error) {
             console.log('Notice: Hermes Agent failed to start from UI toggle.');
             resolve({ success: false, error: error.message });

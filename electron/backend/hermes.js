@@ -5,7 +5,11 @@ const { logSystemEvent } = require('./dataset');
 
 const MAX_TOOL_ROUNDS = 6;
 
-async function runHermes(userMessage, history = []) {
+async function runHermes(userMessage, history = [], openAiKey = '') {
+  if (!openAiKey || openAiKey.trim() === '') {
+    throw new Error('⚠️ **Missing OpenAI API Key**\n\nPlease add your API Key in the **Settings** page to use the AI capabilities.');
+  }
+
   logSystemEvent('INFO', 'Initializing Hermes Model Context Protocol');
   // Initialize both clients
   const hermesClient = new OpenAI({ 
@@ -15,7 +19,7 @@ async function runHermes(userMessage, history = []) {
   });
 
   const openaiClient = new OpenAI({ 
-    apiKey: process.env.OPENAI_API_KEY 
+    apiKey: openAiKey 
   });
 
   const messages = [
