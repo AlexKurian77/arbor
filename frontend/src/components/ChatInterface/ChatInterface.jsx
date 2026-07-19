@@ -42,30 +42,57 @@ export default function ChatInterface() {
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState('');
   const [activeConvo, setActiveConvo] = useState(null);
+  const [isLoading, setIsLoading] = useState(false);
   const messagesEndRef = useRef(null);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
 
-  function handleSend() {
-    if (!input.trim()) return;
+  async function handleSend() {
+    if (!input.trim() || isLoading) return;
     const userMsg = { id: `u-${Date.now()}`, role: 'user', content: input };
     setMessages(prev => [...prev, userMsg]);
     setInput('');
     if (!activeConvo) setActiveConvo('new');
+    setIsLoading(true);
 
-    // Simulate assistant response
-    setTimeout(() => {
+    try {
+      const response = await window.api.chat(input);
+      let assistantContent = '';
+
+      if (response && response.success) {
+        if (typeof response.data === 'string') {
+          assistantContent = response.data;
+        } else if (response.data && response.data.response) {
+          assistantContent = response.data.response;
+        } else {
+          assistantContent = JSON.stringify(response.data, null, 2);
+        }
+      } else {
+        assistantContent = response?.error || 'Error: Could not reach Hermes.';
+      }
+
       setMessages(prev => [
         ...prev,
         {
           id: `a-${Date.now()}`,
           role: 'assistant',
-          content: 'I\'ll analyze that for you. Based on the available evidence and signals in our system, here\'s what I found...\n\nThis is a simulated response. In production, this would be powered by the VC Brain AI agent with access to all founder data, evidence chains, and investment memos.',
+          content: assistantContent,
         },
       ]);
-    }, 800);
+    } catch (err) {
+      setMessages(prev => [
+        ...prev,
+        {
+          id: `a-${Date.now()}`,
+          role: 'assistant',
+          content: `Error: ${err.message}`,
+        },
+      ]);
+    } finally {
+      setIsLoading(false);
+    }
   }
 
   function handlePromptClick(label) {

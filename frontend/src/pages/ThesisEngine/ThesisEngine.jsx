@@ -31,10 +31,23 @@ export default function ThesisEngine() {
     );
   }
 
-  function handleSave(e) {
+  async function handleSave(e) {
     e.preventDefault();
-    setSaved(true);
-    setTimeout(() => setSaved(false), 3000);
+    try {
+      await window.api.updateThesis({
+        sectors,
+        geography: geographies,
+        stage,
+        checkSizeValue: checkSize,
+        ownershipMin,
+        ownershipMax,
+        riskAppetite
+      });
+      setSaved(true);
+      setTimeout(() => setSaved(false), 3000);
+    } catch (err) {
+      console.error("Failed to update thesis:", err);
+    }
   }
 
   return (

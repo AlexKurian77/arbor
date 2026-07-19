@@ -25,7 +25,28 @@ const technologies = [
 
 export default function Search() {
   const [query, setQuery] = useState('');
+  const [aiResults, setAiResults] = useState(null);
+  const [isSearching, setIsSearching] = useState(false);
   const navigate = useNavigate();
+
+  async function handleKeyDown(e) {
+    if (e.key === 'Enter' && query.trim() !== '') {
+      setIsSearching(true);
+      setAiResults(null);
+      try {
+        const res = await window.api.queryFounders(query);
+        if (res.success && res.data && res.data.results) {
+          setAiResults(res.data);
+        } else {
+          setAiResults({ error: 'Could not parse results from Hermes.' });
+        }
+      } catch (err) {
+        setAiResults({ error: err.message });
+      } finally {
+        setIsSearching(false);
+      }
+    }
+  }
 
   if (query.trim() === '') {
     return (
@@ -33,8 +54,9 @@ export default function Search() {
         <div className={styles.searchWrap}>
           <SearchBar
             value={query}
-            onChange={setQuery}
-            placeholder="Search founders, companies, technologies, markets..."
+            onChange={(val) => { setQuery(val); setAiResults(null); }}
+            onKeyDown={handleKeyDown}
+            placeholder="Search founders, companies, technologies, markets... (Press Enter for AI Search)"
             large
             autoFocus
           />
@@ -112,15 +134,49 @@ export default function Search() {
       <div className={styles.searchWrap}>
         <SearchBar
           value={query}
-          onChange={setQuery}
-          placeholder="Search founders, companies, technologies, markets..."
+          onChange={(val) => { setQuery(val); setAiResults(null); }}
+          onKeyDown={handleKeyDown}
+          placeholder="Search founders, companies, technologies, markets... (Press Enter for AI Search)"
           large
           autoFocus
         />
       </div>
 
-      {!hasResults ? (
-        <div className={styles.emptyState}>No results found for "{query}"</div>
+      {isSearching ? (
+        <div className={styles.emptyState}>Hermes is searching the database...</div>
+      ) : aiResults ? (
+        <div>
+          <div className={styles.resultTitle} style={{ color: 'var(--color-primary)' }}>Hermes AI Results</div>
+          {aiResults.error ? (
+            <div className={styles.emptyState}>{aiResults.error}</div>
+          ) : (
+            <>
+              <div style={{ marginBottom: 'var(--space-4)', fontSize: '0.875rem', color: 'var(--color-text-secondary)' }}>
+                {aiResults.reasoning}
+              </div>
+              <div className={styles.resultsList}>
+                {aiResults.results.map((r, i) => (
+                  <div
+                    key={i}
+                    className={styles.resultCard}
+                    onClick={() => navigate(`/founders/${r.founderId}`)}
+                  >
+                    <div className={styles.resultContent}>
+                      <div className={styles.resultHead}>{r.founderName} ({r.company})</div>
+                      <div className={styles.resultDesc}>{r.matchReason}</div>
+                    </div>
+                    <span className={styles.resultBadge} style={{ 
+                      backgroundColor: r.recommendation === 'Invest' ? 'var(--color-success-light)' : 'var(--color-surface)',
+                      color: r.recommendation === 'Invest' ? 'var(--color-success)' : 'inherit',
+                    }}>{r.recommendation} - {r.founderScore}</span>
+                  </div>
+                ))}
+              </div>
+            </>
+          )}
+        </div>
+      ) : !hasResults ? (
+        <div className={styles.emptyState}>No local results found for "{query}". Press Enter to ask Hermes.</div>
       ) : (
         <div>
           {/* Founders */}

@@ -1,24 +1,42 @@
 const { contextBridge, ipcRenderer } = require('electron');
 
-contextBridge.revealInMainWorld('api', {
+contextBridge.exposeInMainWorld('api', {
   version: '1.0.0',
   platform: process.platform,
   
-  // System Ping test
+  // System
   ping: () => ipcRenderer.invoke('system:ping'),
-  
-  // Get platform and system details
   getInfo: () => ipcRenderer.invoke('system:getInfo'),
-
-  // Secure channel invocation whitelist
+  
+  // Hermes AI
+  scoreFounder: (founderId) => ipcRenderer.invoke('hermes:score', founderId),
+  queryFounders: (queryText) => ipcRenderer.invoke('hermes:query', queryText),
+  getPipeline: () => ipcRenderer.invoke('hermes:pipeline'),
+  chat: (message) => ipcRenderer.invoke('hermes:chat', message),
+  
+  // Thesis
+  getThesis: () => ipcRenderer.invoke('thesis:get'),
+  updateThesis: (config) => ipcRenderer.invoke('thesis:update', config),
+  
+  // Direct data access (no AI needed)
+  getFounders: () => ipcRenderer.invoke('data:founders'),
+  getSignals: (founderId) => ipcRenderer.invoke('data:signals', founderId),
+  getEvidence: (founderId) => ipcRenderer.invoke('data:evidence', founderId),
+  getMemos: () => ipcRenderer.invoke('data:memos'),
+  getIntelligence: () => ipcRenderer.invoke('data:intelligence'),
+  getPortfolio: () => ipcRenderer.invoke('data:portfolio'),
+  getCompanies: () => ipcRenderer.invoke('data:companies'),
+  
+  // Generic secure invoke
   invoke: (channel, data) => {
     const whitelist = [
-      'system:ping',
-      'system:getInfo',
-      'hermes:invoke',
+      'system:ping', 'system:getInfo',
+      'hermes:invoke', 'hermes:score', 'hermes:query', 'hermes:pipeline', 'hermes:chat',
+      'thesis:get', 'thesis:update',
+      'data:founders', 'data:signals', 'data:evidence', 'data:memos',
+      'data:intelligence', 'data:portfolio', 'data:companies',
       'db:query'
     ];
-    
     if (whitelist.includes(channel)) {
       return ipcRenderer.invoke(channel, data);
     }
