@@ -4,7 +4,7 @@ import { ArrowLeft } from 'lucide-react';
 import Tabs from '../../components/Tabs/Tabs';
 import ScoreCard from '../../components/ScoreCard/ScoreCard';
 import StatusBadge from '../../components/StatusBadge/StatusBadge';
-import { getFounderById } from '../../data/founders';
+import { useEffect } from 'react';
 import OverviewTab from './tabs/OverviewTab';
 import SignalsTab from './tabs/SignalsTab';
 import EvidenceTab from './tabs/EvidenceTab';
@@ -44,8 +44,36 @@ export default function FounderWorkspace() {
   const [isEvaluating, setIsEvaluating] = useState(false);
   const [evalResult, setEvalResult] = useState(null);
 
-  const staticFounder = getFounderById(id);
-  const [liveFounder, setLiveFounder] = useState(staticFounder);
+  const [liveFounder, setLiveFounder] = useState(null);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    async function loadFounder() {
+      try {
+        const data = await window.api.getFounders();
+        if (data) {
+          const found = data.find(f => f.id === id);
+          setLiveFounder(found || null);
+        }
+      } catch (e) {
+        console.error('Failed to load founder:', e);
+      } finally {
+        setIsLoading(false);
+      }
+    }
+    loadFounder();
+  }, [id]);
+
+  if (isLoading) {
+    return (
+      <div className={styles.workspace}>
+        <div className={styles.backLink} onClick={() => navigate('/founders')}>
+          <ArrowLeft size={16} /> Back to Founders
+        </div>
+        <p>Loading founder data...</p>
+      </div>
+    );
+  }
 
   if (!liveFounder) {
     return (

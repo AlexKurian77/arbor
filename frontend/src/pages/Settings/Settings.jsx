@@ -15,8 +15,31 @@ export default function Settings() {
   const [crunchbaseConnected, setCrunchbaseConnected] = useState(true);
   const [arxivConnected, setArxivConnected] = useState(true);
   const [slackConnected, setSlackConnected] = useState(false);
+  const [hermesConnected, setHermesConnected] = useState(false);
+  const [hermesLoading, setHermesLoading] = useState(false);
 
   const [saved, setSaved] = useState(false);
+
+  async function toggleHermes() {
+    if (hermesConnected) {
+      await window.api.toggleHermes(false);
+      setHermesConnected(false);
+    } else {
+      setHermesLoading(true);
+      try {
+        const res = await window.api.toggleHermes(true);
+        setHermesLoading(false);
+        if (res.success) {
+          setHermesConnected(true);
+        } else {
+          alert('Failed to start Hermes Agent: ' + (res.error || 'Unknown error'));
+        }
+      } catch (err) {
+        setHermesLoading(false);
+        alert('Error: ' + err.message);
+      }
+    }
+  }
 
   function handleSave(e) {
     e.preventDefault();
@@ -118,6 +141,25 @@ export default function Settings() {
           <h2 className={styles.sectionTitle}>Data Integrations</h2>
           <Card>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
+              
+              <div className={styles.integrationCard} style={{ borderColor: hermesConnected ? 'var(--color-primary)' : 'transparent', borderWidth: '1px', borderStyle: 'solid' }}>
+                <div>
+                  <span className={styles.integrationName}>Hermes Agent (Local Orchestrator)</span>
+                  <div style={{ fontSize: '0.75rem', color: 'var(--color-text-secondary)' }}>Enable SOTA MCP capabilities and persistent memory</div>
+                </div>
+                <div>
+                  {hermesLoading ? (
+                    <span className={styles.integrationStatus}>Starting...</span>
+                  ) : hermesConnected ? (
+                    <div style={{ display: 'flex', gap: 'var(--space-2)', alignItems: 'center' }}>
+                      <span className={styles.integrationStatus}>Active</span>
+                      <button type="button" className={styles.connectBtn} onClick={toggleHermes}>Disconnect</button>
+                    </div>
+                  ) : (
+                    <button type="button" className={styles.connectBtn} onClick={toggleHermes} style={{ background: 'var(--color-primary)', color: 'white', borderColor: 'var(--color-primary)' }}>Connect</button>
+                  )}
+                </div>
+              </div>
               <div className={styles.integrationCard}>
                 <div>
                   <span className={styles.integrationName}>GitHub Developer Scanner</span>

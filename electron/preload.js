@@ -9,6 +9,7 @@ contextBridge.exposeInMainWorld('api', {
   getInfo: () => ipcRenderer.invoke('system:getInfo'),
   
   // Hermes AI
+  toggleHermes: (enable) => ipcRenderer.invoke('hermes:toggle', enable),
   scoreFounder: (founderId) => ipcRenderer.invoke('hermes:score', founderId),
   queryFounders: (queryText) => ipcRenderer.invoke('hermes:query', queryText),
   getPipeline: () => ipcRenderer.invoke('hermes:pipeline'),
@@ -28,10 +29,11 @@ contextBridge.exposeInMainWorld('api', {
   getCompanies: () => ipcRenderer.invoke('data:companies'),
   
   // Generic secure invoke
+  getSystemLogs: () => ipcRenderer.invoke('system:logs'),
   invoke: (channel, data) => {
     const whitelist = [
-      'system:ping', 'system:getInfo',
-      'hermes:invoke', 'hermes:score', 'hermes:query', 'hermes:pipeline', 'hermes:chat',
+      'system:ping', 'system:getInfo', 'system:logs',
+      'hermes:toggle', 'hermes:invoke', 'hermes:score', 'hermes:query', 'hermes:pipeline', 'hermes:chat',
       'thesis:get', 'thesis:update',
       'data:founders', 'data:signals', 'data:evidence', 'data:memos',
       'data:intelligence', 'data:portfolio', 'data:companies',

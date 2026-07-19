@@ -3,23 +3,7 @@ require('dotenv').config();
 require('dotenv').config({ path: path.join(__dirname, '.env') });
 const { app, BrowserWindow } = require('electron');
 const { createMainWindow } = require('./utils/window');
-const { registerIpcHandlers } = require('./ipc');
-const { exec } = require('child_process');
-
-let hermesProcess = null;
-
-function startHermesDaemon() {
-  const localKey = process.env.HERMES_LOCAL_KEY || 'local-key';
-  // Attempt to start Hermes Agent in the background silently.
-  // If it's not installed, this gracefully fails and the app falls back to OpenAI.
-  hermesProcess = exec(`hermes config set API_SERVER_ENABLED true && hermes config set API_SERVER_KEY ${localKey}`, (error) => {
-    if (error) {
-      console.log('Notice: Hermes Agent not found locally. Running in standard cloud fallback mode.');
-    } else {
-      console.log('Hermes Agent started successfully on localhost:8642');
-    }
-  });
-}
+const { registerIpcHandlers, killHermesDaemon } = require('./ipc');
 
 const gotTheLock = app.requestSingleInstanceLock();
 let mainWindow = null;
@@ -59,7 +43,6 @@ if (!gotTheLock) {
 
   app.whenReady().then(() => {
     initApp();
-    startHermesDaemon();
 
     app.on('activate', () => {
       if (BrowserWindow.getAllWindows().length === 0) {
@@ -69,17 +52,13 @@ if (!gotTheLock) {
   });
 
   app.on('window-all-closed', () => {
-    if (hermesProcess) {
-      hermesProcess.kill();
-    }
+    killHermesDaemon();
     if (process.platform !== 'darwin') {
       app.quit();
     }
   });
   
   app.on('quit', () => {
-    if (hermesProcess) {
-      hermesProcess.kill();
-    }
+    killHermesDaemon();
   });
 }

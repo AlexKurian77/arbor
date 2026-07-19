@@ -1,0 +1,99 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: var(--space-6);
+}
+
+.header {
+  margin-bottom: var(--space-6);
+}
+
+.title {
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--color-text);
+  margin-bottom: var(--space-2);
+}
+
+.subtitle {
+  color: var(--color-text-secondary);
+  font-size: 0.875rem;
+}
+
+.terminal {
+  flex: 1;
+  background: #0d1117;
+  border-radius: 8px;
+  border: 1px solid #30363d;
+  padding: var(--space-4);
+  overflow-y: auto;
+  font-family: var(--font-mono);
+  color: #c9d1d9;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  box-shadow: inset 0 0 10px rgba(0,0,0,0.5);
+}
+
+.logEntry {
+  display: flex;
+  flex-direction: column;
+  border-bottom: 1px solid #21262d;
+  padding-bottom: var(--space-2);
+}
+
+.logHeader {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-1);
+}
+
+.logTime {
+  color: #8b949e;
+  font-size: 0.75rem;
+}
+
+.logType {
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 3px;
+  text-transform: uppercase;
+}
+
+.type_INFO { background: #1f6feb; color: white; }
+.type_QUERY { background: #d2a8ff; color: #1f113a; }
+.type_TOOL_CALL { background: #f0883e; color: white; }
+.type_TOOL_RESULT { background: #238636; color: white; }
+.type_WARN { background: #d29922; color: white; }
+.type_ERROR { background: #f85149; color: white; }
+.type_SUCCESS { background: #238636; color: white; }
+
+.logMessage {
+  font-size: 0.875rem;
+  color: #c9d1d9;
+  font-weight: 500;
+}
+
+.logDetails {
+  margin-top: var(--space-1);
+  padding: var(--space-2);
+  background: #161b22;
+  border-radius: 4px;
+  font-size: 0.8125rem;
+  color: #8b949e;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+.emptyState {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: #8b949e;
+  opacity: 0.7;
+}

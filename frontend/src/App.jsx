@@ -12,6 +12,7 @@ import InvestmentMemos from './pages/InvestmentMemos/InvestmentMemos';
 import ThesisEngine from './pages/ThesisEngine/ThesisEngine';
 import VCAnalyst from './pages/VCAnalyst/VCAnalyst';
 import Settings from './pages/Settings/Settings';
+import Traceability from './pages/Traceability/Traceability';
 
 export default function App() {
   return (
@@ -29,6 +30,7 @@ export default function App() {
           <Route path="memos" element={<InvestmentMemos />} />
           <Route path="thesis" element={<ThesisEngine />} />
           <Route path="analyst" element={<VCAnalyst />} />
+          <Route path="traceability" element={<Traceability />} />
           <Route path="settings" element={<Settings />} />
         </Route>
       </Routes>

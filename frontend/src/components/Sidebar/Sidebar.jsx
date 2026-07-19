@@ -11,6 +11,7 @@ import {
   Target,
   MessageSquare,
   Settings,
+  Terminal,
 } from 'lucide-react';
 import ThesisBar from '../ThesisBar/ThesisBar';
 import foundryLogo from '../../assets/foundry.png';
@@ -40,6 +41,7 @@ const navGroups = [
       { to: '/memos', icon: FileText, label: 'Investment Memos' },
       { to: '/thesis', icon: Target, label: 'Thesis Engine' },
       { to: '/analyst', icon: MessageSquare, label: 'Arbor Analyst' },
+      { to: '/traceability', icon: Terminal, label: 'Agent Logs' },
     ],
   },
 ];

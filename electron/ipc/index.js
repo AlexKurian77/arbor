@@ -15,7 +15,7 @@ function registerIpcHandlers() {
     };
   });
 
-  const { founders, getFundThesis, updateFundThesis } = require('../backend/dataset');
+  const { founders, getFundThesis, updateFundThesis, updateFounderData, getSystemLogs } = require('../backend/dataset');
   const { runHermes } = require('../backend/hermes');
   const fs = require('fs');
   const path = require('path');
@@ -37,6 +37,7 @@ function registerIpcHandlers() {
   }
 
   // Data endpoints
+  ipcMain.handle('system:logs', async () => getSystemLogs());
   ipcMain.handle('data:founders', async () => founders);
   ipcMain.handle('data:signals', async (e, id) => {
     const signals = loadFrontendData('signals.js', 'signals');
@@ -76,7 +77,7 @@ function registerIpcHandlers() {
       let cleanedResult = result;
       if (typeof result === 'string') {
         let trimmed = result.trim();
-        if (trimmed.startsWith('```')) {
+        if (trimmed.startsWith('\`\`\`')) {
           const nextNewline = trimmed.indexOf('\n');
           if (nextNewline !== -1) {
             trimmed = trimmed.slice(nextNewline + 1);
@@ -84,7 +85,7 @@ function registerIpcHandlers() {
             trimmed = trimmed.slice(3);
           }
         }
-        if (trimmed.endsWith('```')) {
+        if (trimmed.endsWith('\`\`\`')) {
           trimmed = trimmed.slice(0, -3);
         }
         cleanedResult = trimmed.trim();
@@ -120,6 +121,18 @@ function registerIpcHandlers() {
         };
       }
 
+      if (action === 'score' && parsedData && parsedData.scores) {
+        updateFounderData(data, {
+          founderScore: parsedData.scores.founder?.value,
+          marketScore: parsedData.scores.market?.value,
+          ideaScore: parsedData.scores.idea?.value,
+          trustScore: parsedData.trustScore,
+          momentum: parsedData.momentum,
+          recommendation: parsedData.recommendation,
+          status: parsedData.status
+        });
+      }
+
       return { success: true, data: parsedData };
     } catch (err) {
       return { success: false, error: err.message };
@@ -130,9 +143,35 @@ function registerIpcHandlers() {
   ipcMain.handle('hermes:query', (e, text) => handleHermes('query', text));
   ipcMain.handle('hermes:pipeline', () => handleHermes('pipeline'));
   ipcMain.handle('hermes:chat', (e, text, history) => handleHermes('chat', text, history));
-
   ipcMain.handle('hermes:invoke', async (event, payload) => {
     return handleHermes(payload.action, payload.data, payload.history);
+  });
+
+  const { exec } = require('child_process');
+  
+  ipcMain.handle('hermes:toggle', async (e, enable) => {
+    if (enable) {
+      if (hermesProcess) return { success: true, status: 'already running' };
+      const localKey = process.env.HERMES_LOCAL_KEY || 'local-key';
+      const openAiKey = process.env.OPENAI_API_KEY || '';
+      return new Promise((resolve) => {
+        hermesProcess = exec(`hermes config set API_SERVER_ENABLED true && hermes config set API_SERVER_KEY ${localKey} && hermes config set PROVIDER openai && hermes config set OPENAI_API_KEY ${openAiKey}`, (error) => {
+          if (error) {
+            console.log('Notice: Hermes Agent failed to start from UI toggle.');
+            resolve({ success: false, error: error.message });
+          } else {
+            console.log('Hermes Agent started successfully on localhost:8642');
+            resolve({ success: true });
+          }
+        });
+      });
+    } else {
+      if (hermesProcess) {
+        hermesProcess.kill();
+        hermesProcess = null;
+      }
+      return { success: true };
+    }
   });
 
   ipcMain.handle('db:query', async (event, { query, params }) => {
@@ -141,6 +180,13 @@ function registerIpcHandlers() {
   });
 }
 
+let hermesProcess = null;
 module.exports = {
   registerIpcHandlers,
+  killHermesDaemon: () => {
+    if (hermesProcess) {
+      hermesProcess.kill();
+      hermesProcess = null;
+    }
+  }
 };

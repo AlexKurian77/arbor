@@ -16,6 +16,7 @@ const routeNames = {
   '/memos': 'Investment Memos',
   '/thesis': 'Thesis Engine',
   '/analyst': 'VC Analyst',
+  '/traceability': 'System Traceability',
   '/settings': 'Settings',
 };
 

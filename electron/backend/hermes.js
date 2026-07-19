@@ -1,10 +1,12 @@
 const OpenAI = require('openai');
 const { TOOL_SCHEMAS, TOOL_IMPLEMENTATIONS } = require('./tools');
 const { HERMES_SYSTEM_PROMPT } = require('./system-prompt');
+const { logSystemEvent } = require('./dataset');
 
 const MAX_TOOL_ROUNDS = 6;
 
 async function runHermes(userMessage, history = []) {
+  logSystemEvent('INFO', 'Initializing Hermes Model Context Protocol');
   // Initialize both clients
   const hermesClient = new OpenAI({ 
     baseURL: 'http://localhost:8642/v1',
@@ -29,6 +31,7 @@ async function runHermes(userMessage, history = []) {
   }
 
   messages.push({ role: 'user', content: userMessage });
+  logSystemEvent('QUERY', 'Executing prompt', userMessage.substring(0, 100) + '...');
 
   let activeClient = hermesClient;
   let activeModel = 'hermes-agent';
@@ -47,6 +50,7 @@ async function runHermes(userMessage, history = []) {
       // If the local Hermes server is offline or fails, fallback to OpenAI instantly
       if (!usingFallback) {
         console.warn('Hermes local agent offline or errored, falling back to OpenAI cloud (GPT-4o)...');
+        logSystemEvent('WARN', 'Local daemon unreachable, falling back to cloud (GPT-4o)');
         activeClient = openaiClient;
         activeModel = 'gpt-4o';
         usingFallback = true;
@@ -59,6 +63,7 @@ async function runHermes(userMessage, history = []) {
           messages,
         });
       } else {
+        logSystemEvent('ERROR', 'Generation failed: ' + err.message);
         throw err;
       }
     }
@@ -68,6 +73,7 @@ async function runHermes(userMessage, history = []) {
 
     // If no tool calls, we're done
     if (!message.tool_calls || message.tool_calls.length === 0) {
+      logSystemEvent('SUCCESS', 'Generation completed successfully');
       return message.content;
     }
 
@@ -80,9 +86,12 @@ async function runHermes(userMessage, history = []) {
       let result;
       try {
         const args = JSON.parse(toolCall.function.arguments);
+        logSystemEvent('TOOL_CALL', `Calling tool: ${toolCall.function.name}`, toolCall.function.arguments);
         result = fn ? await fn(args) : { error: `unknown tool ${toolCall.function.name}` };
+        logSystemEvent('TOOL_RESULT', `Result from ${toolCall.function.name}`, JSON.stringify(result).substring(0, 150) + '...');
       } catch (err) {
         result = { error: err.message };
+        logSystemEvent('ERROR', `Tool call failed: ${toolCall.function.name}`, err.message);
       }
       messages.push({
         role: 'tool',
@@ -92,6 +101,7 @@ async function runHermes(userMessage, history = []) {
     }
   }
 
+  logSystemEvent('ERROR', 'Max tool rounds exceeded');
   return JSON.stringify({ type: 'error', message: 'Max tool rounds exceeded' });
 }
 

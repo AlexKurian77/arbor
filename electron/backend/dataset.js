@@ -367,6 +367,33 @@ function logPipelineEvent({ founder_id, stage }) {
   return { success: true };
 }
 
+function updateFounderData(founderId, newData) {
+  const index = founders.findIndex(f => f.id === founderId);
+  if (index !== -1) {
+    founders[index] = { ...founders[index], ...newData, lastUpdated: 'Just now' };
+    return { success: true, founder: founders[index] };
+  }
+  return { success: false, error: 'Founder not found' };
+}
+
+const systemLogs = [];
+
+function logSystemEvent(type, message, details = null) {
+  systemLogs.unshift({
+    id: Date.now().toString() + Math.random().toString(36).substring(7),
+    timestamp: new Date().toISOString(),
+    type,
+    message,
+    details
+  });
+  // Keep memory footprint bounded
+  if (systemLogs.length > 500) systemLogs.length = 500;
+}
+
+function getSystemLogs() {
+  return systemLogs;
+}
+
 module.exports = {
   founders,
   getFounderById,
@@ -375,5 +402,8 @@ module.exports = {
   updateFundThesis,
   getOutboundSignal,
   checkClaimEvidence,
-  logPipelineEvent
+  logPipelineEvent,
+  updateFounderData,
+  logSystemEvent,
+  getSystemLogs
 };

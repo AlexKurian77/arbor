@@ -5,8 +5,8 @@ import Card from '../../components/Card/Card';
 import Table from '../../components/Table/Table';
 import SearchBar from '../../components/SearchBar/SearchBar';
 import StatusBadge from '../../components/StatusBadge/StatusBadge';
+import { useEffect } from 'react';
 import Modal from '../../components/Modal/Modal';
-import { founders } from '../../data/founders';
 import styles from './Founders.module.css';
 
 const statusFilters = ['All', 'High Conviction', 'Evaluating', 'Tracking', 'Passed'];
@@ -22,8 +22,20 @@ const stepsList = [
 export default function Founders() {
   const [search, setSearch] = useState('');
   const [activeFilter, setActiveFilter] = useState('All');
-  const [foundersList, setFoundersList] = useState(founders);
+  const [foundersList, setFoundersList] = useState([]);
   const navigate = useNavigate();
+
+  useEffect(() => {
+    async function loadData() {
+      try {
+        const data = await window.api.getFounders();
+        if (data) setFoundersList(data);
+      } catch (e) {
+        console.error('Failed to fetch founders:', e);
+      }
+    }
+    loadData();
+  }, []);
 
   // Ingest Modal States
   const [isIngestOpen, setIsIngestOpen] = useState(false);
@@ -82,9 +94,8 @@ export default function Founders() {
               bio: `Profile initialized via PDF Ingestion Layer parsing deck "${fileName}". All claims hydrated in bitemporal signals ledger.`,
             };
 
-            // Push to import array to sync with other views, then set local state
-            founders.push(newFounder);
-            setFoundersList([...founders]);
+            // Since it's local in frontend, just add it to list
+            setFoundersList(prev => [...prev, newFounder]);
             setIngestStep(2);
           }, 800);
         }
