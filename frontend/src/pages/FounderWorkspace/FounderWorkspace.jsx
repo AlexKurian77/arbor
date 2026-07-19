@@ -162,6 +162,7 @@ export default function FounderWorkspace() {
         {evalResult && evalResult.thesisMatch && (
           <div style={{
             marginTop: '8px',
+            marginBottom:'8px',
             padding: '8px',
             backgroundColor: evalResult.thesisMatch.passes ? 'var(--color-success-light)' : 'var(--color-warning-light)',
             border: `1px solid ${evalResult.thesisMatch.passes ? 'var(--color-success)' : 'var(--color-warning)'}`,

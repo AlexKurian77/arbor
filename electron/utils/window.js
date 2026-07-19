@@ -9,7 +9,7 @@ function createMainWindow(preloadPath) {
     minHeight: 800,
     backgroundColor: '#FFFFFF',
     title: 'The VC Brain',
-    icon: path.join(__dirname, '../assets/foundry.png'),
+    icon: path.join(__dirname, '../assets/arbor.png'),
     autoHideMenuBar: true,
     webPreferences: {
       preload: preloadPath,

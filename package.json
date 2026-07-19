@@ -6,12 +6,30 @@
   "scripts": {
     "dev": "concurrently \"npm run dev --prefix frontend\" \"wait-on http://localhost:5173 && electron .\"",
     "build": "npm run build --prefix frontend",
+    "dist": "npm run build && electron-builder --win",
     "start": "electron . --prod",
     "setup:agent": "curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash || echo 'Hermes Agent installation skipped or failed.'"
+  },
+  "build": {
+    "appId": "com.arbor.vcbrain",
+    "productName": "Arbor Analyst",
+    "directories": {
+      "output": "out"
+    },
+    "win": {
+      "target": "nsis",
+      "icon": "frontend/src/assets/foundry.png"
+    },
+    "files": [
+      "frontend/dist/**/*",
+      "electron/**/*",
+      "package.json"
+    ]
   },
   "devDependencies": {
     "concurrently": "^8.2.2",
     "electron": "^31.0.0",
+    "electron-builder": "^26.15.3",
     "wait-on": "^7.2.0"
   },
   "dependencies": {
