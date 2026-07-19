@@ -1,0 +1,125 @@
+.workspace {
+  max-width: 1200px;
+}
+
+.backLink {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 0.8125rem;
+  color: var(--color-text-secondary);
+  margin-bottom: var(--space-4);
+  cursor: pointer;
+  transition: color 0.12s ease;
+}
+
+.backLink:hover {
+  color: var(--color-text);
+}
+
+/* Hero - At a Glance */
+.hero {
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-6);
+  margin-bottom: var(--space-5);
+}
+
+.heroTop {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: var(--space-5);
+}
+
+.heroInfo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.heroName {
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.heroMeta {
+  font-size: 0.875rem;
+  color: var(--color-text-secondary);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.heroMetaDot {
+  color: var(--color-text-tertiary);
+}
+
+.heroStatus {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.heroScores {
+  display: flex;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+}
+
+.heroRecommendation {
+  padding: var(--space-3) var(--space-5);
+  border: 2px solid var(--color-text);
+  border-radius: var(--radius-lg);
+  text-align: center;
+  min-width: 120px;
+}
+
+.heroRecommendationLabel {
+  font-size: 0.6875rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-text-tertiary);
+  margin-bottom: var(--space-1);
+}
+
+.heroRecommendationValue {
+  font-size: 1.125rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.heroFooter {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  margin-top: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border);
+  font-size: 0.8125rem;
+  color: var(--color-text-secondary);
+}
+
+.heroMomentum {
+  font-weight: 600;
+  font-family: var(--font-mono);
+}
+
+.heroMomentumUp {
+  color: var(--color-success);
+}
+
+.heroMomentumDown {
+  color: var(--color-danger);
+}
+
+/* Tab content area */
+.tabContent {
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5);
+}

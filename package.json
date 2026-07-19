@@ -1,0 +1,16 @@
+{
+  "name": "vc-brain",
+  "version": "1.0.0",
+  "description": "The VC Brain — Desktop operating system for venture capitalists",
+  "main": "electron/main.js",
+  "scripts": {
+    "dev": "concurrently \"npm run dev --prefix frontend\" \"wait-on http://localhost:5173 && electron .\"",
+    "build": "npm run build --prefix frontend",
+    "start": "electron . --prod"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2",
+    "electron": "^31.0.0",
+    "wait-on": "^7.2.0"
+  }
+}

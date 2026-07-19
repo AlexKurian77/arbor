@@ -1,0 +1,142 @@
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table th {
+  text-align: left;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--color-text-tertiary);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.table td {
+  font-size: 0.8125rem;
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+  vertical-align: top;
+}
+
+.row {
+  cursor: pointer;
+  transition: background-color 0.1s ease;
+}
+
+.row:hover {
+  background: var(--color-hover);
+}
+
+.expandIcon {
+  display: inline-flex;
+  transition: transform 0.15s ease;
+  color: var(--color-text-tertiary);
+  margin-right: var(--space-2);
+}
+
+.expanded .expandIcon {
+  transform: rotate(90deg);
+}
+
+.confidenceBar {
+  width: 60px;
+  height: 4px;
+  background: var(--color-border);
+  border-radius: 2px;
+  overflow: hidden;
+  display: inline-block;
+  margin-left: var(--space-2);
+  vertical-align: middle;
+}
+
+.confidenceFill {
+  height: 100%;
+  border-radius: 2px;
+  background: var(--color-success);
+  transition: width 0.2s ease;
+}
+
+.medium .confidenceFill {
+  background: var(--color-warning);
+}
+
+.low .confidenceFill {
+  background: var(--color-danger);
+}
+
+.expandedContent {
+  padding: var(--space-4) var(--space-5) var(--space-4) var(--space-10);
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.sourceList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.sourceItem {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.sourceType {
+  font-size: 0.6875rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-text-tertiary);
+}
+
+.sourceDetail {
+  font-size: 0.8125rem;
+  color: var(--color-text);
+  line-height: 1.5;
+}
+
+.sourceValidator {
+  font-size: 0.75rem;
+  color: var(--color-text-secondary);
+}
+
+.sourceConfidence {
+  font-size: 0.75rem;
+  color: var(--color-text-secondary);
+}
+
+.contradictions {
+  margin-top: var(--space-3);
+  padding: var(--space-3);
+  background: var(--color-danger-light);
+  border: 1px solid #FECACA;
+  border-radius: var(--radius-md);
+}
+
+.contradictionTitle {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--color-danger);
+  margin-bottom: var(--space-2);
+}
+
+.contradictionItem {
+  font-size: 0.8125rem;
+  color: var(--color-text);
+  margin-bottom: var(--space-1);
+}
+
+.severity {
+  font-size: 0.6875rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  margin-left: var(--space-2);
+}
