@@ -59,7 +59,7 @@ function registerIpcHandlers() {
   });
 
   // Hermes helpers
-  async function handleHermes(action, data) {
+  async function handleHermes(action, data, history) {
     try {
       let prompt = '';
       if (action === 'score') {
@@ -69,14 +69,58 @@ function registerIpcHandlers() {
       } else if (action === 'pipeline') {
         prompt = `Return a summary of every founder currently in the pipeline, including status and current stage, for the dashboard view.`;
       } else if (action === 'chat') {
-        prompt = data;
+        prompt = `${data}\n\nIMPORTANT: Since this is a live conversation in the Chat Workspace, you MUST respond in the "chat" format (with 'type: "chat"', 'response': "your detailed markdown analysis...", 'referencedFounders': [...], 'toolsUsed': [...]). Do NOT return a raw 'query' or 'scoring' object. In the 'response' field, provide a comprehensive, deep-dive evaluation and analysis answering the user's request. First call list_founders, then call get_founder_dossier for each founder, check_claim_evidence, etc., as needed to load all necessary context, metrics, and facts before writing your analysis.`;
       }
-      const result = await runHermes(prompt);
+      const result = await runHermes(prompt, history);
+      
+      let cleanedResult = result;
+      if (typeof result === 'string') {
+        let trimmed = result.trim();
+        if (trimmed.startsWith('```')) {
+          const nextNewline = trimmed.indexOf('\n');
+          if (nextNewline !== -1) {
+            trimmed = trimmed.slice(nextNewline + 1);
+          } else {
+            trimmed = trimmed.slice(3);
+          }
+        }
+        if (trimmed.endsWith('```')) {
+          trimmed = trimmed.slice(0, -3);
+        }
+        cleanedResult = trimmed.trim();
+      }
+
+      let parsedData;
       try {
-        return { success: true, data: JSON.parse(result) };
+        parsedData = JSON.parse(cleanedResult);
       } catch (err) {
-        return { success: true, data: result };
+        parsedData = result;
       }
+
+      // Safety check: if chat action got a query or scoring response, convert it to a chat format
+      if (action === 'chat' && parsedData && typeof parsedData === 'object' && parsedData.type !== 'chat') {
+        let convertedResponse = '';
+        if (parsedData.type === 'query') {
+          convertedResponse = `### Search Results for "${parsedData.query || data}"\n\n${parsedData.reasoning || ''}\n\n`;
+          if (parsedData.results && Array.isArray(parsedData.results)) {
+            parsedData.results.forEach(r => {
+              convertedResponse += `- **${r.founderName}** (${r.company}): Match Score: **${r.matchScore || r.founderScore || ''}**\n  *Recommendation:* **${r.recommendation || ''}**\n  *Match Reason:* ${r.matchReason || ''}\n\n`;
+            });
+          }
+        } else if (parsedData.type === 'scoring') {
+          convertedResponse = `### Evaluation of ${parsedData.founderName} (${parsedData.company})\n\n**Recommendation:** **${parsedData.recommendation}** | **Status:** **${parsedData.status}**\n\n#### Scores:\n- **Founder Score:** ${parsedData.scores?.founder?.value} (${parsedData.scores?.founder?.confidence} confidence)\n- **Market Score:** ${parsedData.scores?.market?.value} (${parsedData.scores?.market?.confidence} confidence)\n- **Idea vs. Market Score:** ${parsedData.scores?.idea?.value} (${parsedData.scores?.idea?.confidence} confidence)\n- **Trust Score:** ${parsedData.trustScore}%\n- **Momentum:** ${parsedData.momentum > 0 ? '+' : ''}${parsedData.momentum}\n\n#### Thesis Match:\n${parsedData.thesisMatch?.passes ? '✅ PASS' : '❌ FAIL'} — ${parsedData.thesisMatch?.details}\n\n#### Executive Summary:\n${parsedData.memo?.executiveSummary}\n\n#### Investment Thesis:\n${parsedData.memo?.investmentThesis}`;
+        } else {
+          convertedResponse = JSON.stringify(parsedData, null, 2);
+        }
+        parsedData = {
+          type: 'chat',
+          response: convertedResponse,
+          referencedFounders: parsedData.results?.map(r => r.founderId) || (parsedData.founderId ? [parsedData.founderId] : []),
+          toolsUsed: []
+        };
+      }
+
+      return { success: true, data: parsedData };
     } catch (err) {
       return { success: false, error: err.message };
     }
@@ -85,10 +129,10 @@ function registerIpcHandlers() {
   ipcMain.handle('hermes:score', (e, id) => handleHermes('score', id));
   ipcMain.handle('hermes:query', (e, text) => handleHermes('query', text));
   ipcMain.handle('hermes:pipeline', () => handleHermes('pipeline'));
-  ipcMain.handle('hermes:chat', (e, text) => handleHermes('chat', text));
+  ipcMain.handle('hermes:chat', (e, text, history) => handleHermes('chat', text, history));
 
   ipcMain.handle('hermes:invoke', async (event, payload) => {
-    return handleHermes(payload.action, payload.data);
+    return handleHermes(payload.action, payload.data, payload.history);
   });
 
   ipcMain.handle('db:query', async (event, { query, params }) => {

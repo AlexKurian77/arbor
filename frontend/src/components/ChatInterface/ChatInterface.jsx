@@ -1,5 +1,7 @@
 import { useState, useRef, useEffect } from 'react';
-import { Send } from 'lucide-react';
+import { Send, User } from 'lucide-react';
+import { marked } from 'marked';
+import arborLogo from '../../assets/foundry.png';
 import styles from './ChatInterface.module.css';
 
 const quickPrompts = [
@@ -10,38 +12,11 @@ const quickPrompts = [
   { label: 'Show contradictory evidence', wide: true },
 ];
 
-const sampleHistory = [
-  { id: 'c1', title: 'Sarah Chen analysis', active: false },
-  { id: 'c2', title: 'NeuralFlow vs StackLayer', active: false },
-  { id: 'c3', title: 'Market size validation', active: false },
-];
-
-const sampleMessages = [
-  {
-    id: 'm1',
-    role: 'user',
-    content: 'Compare Sarah Chen and Marcus Rivera. Which is a stronger investment?',
-  },
-  {
-    id: 'm2',
-    role: 'assistant',
-    content: `**Sarah Chen (NeuralFlow)** scores higher overall.
-
-**Founder Score:** 92 vs 81
-**Market Score:** 74 vs 90
-**Trust Score:** 93% vs 82%
-**Momentum:** +12 vs +5
-
-Chen has stronger technical validation (NeurIPS paper, HackMIT win) and higher trust. However, Rivera operates in a larger market (Market: 90 vs 74).
-
-**Recommendation:** Chen for technical conviction. Rivera if prioritizing market size. Chen is the stronger seed bet given our thesis focus on technical moats.`,
-  },
-];
 
 export default function ChatInterface() {
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState('');
-  const [activeConvo, setActiveConvo] = useState(null);
+  const [convoTitle, setConvoTitle] = useState('New Chat');
   const [isLoading, setIsLoading] = useState(false);
   const messagesEndRef = useRef(null);
 
@@ -49,16 +24,29 @@ export default function ChatInterface() {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
 
+  function handleNewChat() {
+    setMessages([]);
+    setInput('');
+    setConvoTitle('New Chat');
+  }
+
   async function handleSend() {
     if (!input.trim() || isLoading) return;
     const userMsg = { id: `u-${Date.now()}`, role: 'user', content: input };
+    
+    // Set the conversation title based on the first query
+    if (messages.length === 0) {
+      const firstLine = input.trim().split('\n')[0];
+      const title = firstLine.length > 22 ? firstLine.slice(0, 22) + '...' : firstLine;
+      setConvoTitle(title);
+    }
+
     setMessages(prev => [...prev, userMsg]);
     setInput('');
-    if (!activeConvo) setActiveConvo('new');
     setIsLoading(true);
 
     try {
-      const response = await window.api.chat(input);
+      const response = await window.api.chat(input, messages);
       let assistantContent = '';
 
       if (response && response.success) {
@@ -99,10 +87,7 @@ export default function ChatInterface() {
     setInput(label);
   }
 
-  function handleLoadSample() {
-    setMessages(sampleMessages);
-    setActiveConvo('c1');
-  }
+
 
   function handleKeyDown(e) {
     if (e.key === 'Enter' && !e.shiftKey) {
@@ -114,17 +99,33 @@ export default function ChatInterface() {
   return (
     <div className={styles.chatLayout}>
       <div className={styles.historyPanel}>
-        <div className={styles.historyHeader}>Conversations</div>
-        <div className={styles.historyList}>
-          {sampleHistory.map(item => (
-            <div
-              key={item.id}
-              className={`${styles.historyItem} ${activeConvo === item.id ? styles.historyItemActive : ''}`}
-              onClick={handleLoadSample}
+        <div className={styles.historyHeader} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <span>Conversations</span>
+          {messages.length > 0 && (
+            <button 
+              onClick={handleNewChat}
+              style={{
+                background: 'none',
+                border: 'none',
+                color: 'var(--color-primary)',
+                fontSize: '11px',
+                cursor: 'pointer',
+                fontWeight: 500,
+                padding: 0
+              }}
             >
-              {item.title}
+              + New Chat
+            </button>
+          )}
+        </div>
+        <div className={styles.historyList}>
+          {messages.length > 0 && (
+            <div
+              className={`${styles.historyItem} ${styles.historyItemActive}`}
+            >
+              {convoTitle}
             </div>
-          ))}
+          )}
         </div>
       </div>
       <div className={styles.chatMain}>
@@ -154,19 +155,44 @@ export default function ChatInterface() {
                   className={`${styles.messageAvatar} ${
                     msg.role === 'assistant' ? styles.messageAvatarAssistant : styles.messageAvatarUser
                   }`}
+                  style={msg.role === 'assistant' ? { background: 'none' } : undefined}
                 >
-                  {msg.role === 'assistant' ? 'VC' : 'You'}
+                  {msg.role === 'assistant' ? (
+                    <img src={arborLogo} style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: 'var(--radius-md)' }} alt="Arbor" />
+                  ) : (
+                    <User size={14} />
+                  )}
                 </div>
-                <div
-                  className={`${styles.messageBubble} ${
-                    msg.role === 'assistant' ? styles.messageBubbleAssistant : styles.messageBubbleUser
-                  }`}
-                  style={{ whiteSpace: 'pre-wrap' }}
-                >
-                  {msg.content}
-                </div>
+                {msg.role === 'assistant' ? (
+                  <div
+                    className={`${styles.messageBubble} ${styles.messageBubbleAssistant}`}
+                    dangerouslySetInnerHTML={{ __html: marked.parse(msg.content || '') }}
+                  />
+                ) : (
+                  <div
+                    className={`${styles.messageBubble} ${styles.messageBubbleUser}`}
+                    style={{ whiteSpace: 'pre-wrap' }}
+                  >
+                    {msg.content}
+                  </div>
+                )}
               </div>
             ))}
+            {isLoading && (
+              <div className={styles.message}>
+                <div className={`${styles.messageAvatar} ${styles.messageAvatarAssistant}`} style={{ background: 'none' }}>
+                  <img src={arborLogo} style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: 'var(--radius-md)' }} alt="Arbor" />
+                </div>
+                <div 
+                  className={`${styles.messageBubble} ${styles.messageBubbleAssistant}`} 
+                  style={{ display: 'flex', alignItems: 'center', gap: '4px', padding: '12px 16px' }}
+                >
+                  <span className={styles.loadingDot}></span>
+                  <span className={styles.loadingDot}></span>
+                  <span className={styles.loadingDot}></span>
+                </div>
+              </div>
+            )}
             <div ref={messagesEndRef} />
           </div>
         )}

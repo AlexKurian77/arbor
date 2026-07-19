@@ -12,7 +12,7 @@ contextBridge.exposeInMainWorld('api', {
   scoreFounder: (founderId) => ipcRenderer.invoke('hermes:score', founderId),
   queryFounders: (queryText) => ipcRenderer.invoke('hermes:query', queryText),
   getPipeline: () => ipcRenderer.invoke('hermes:pipeline'),
-  chat: (message) => ipcRenderer.invoke('hermes:chat', message),
+  chat: (message, history) => ipcRenderer.invoke('hermes:chat', message, history),
   
   // Thesis
   getThesis: () => ipcRenderer.invoke('thesis:get'),

@@ -39,7 +39,7 @@ const navGroups = [
     items: [
       { to: '/memos', icon: FileText, label: 'Investment Memos' },
       { to: '/thesis', icon: Target, label: 'Thesis Engine' },
-      { to: '/analyst', icon: MessageSquare, label: 'VC Analyst' },
+      { to: '/analyst', icon: MessageSquare, label: 'Arbor Analyst' },
     ],
   },
 ];

@@ -1,6 +1,7 @@
-require('dotenv').config();
-const { app, BrowserWindow } = require('electron');
 const path = require('path');
+require('dotenv').config();
+require('dotenv').config({ path: path.join(__dirname, '.env') });
+const { app, BrowserWindow } = require('electron');
 const { createMainWindow } = require('./utils/window');
 const { registerIpcHandlers } = require('./ipc');
 

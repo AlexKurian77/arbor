@@ -6,11 +6,20 @@ const client = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
 
 const MAX_TOOL_ROUNDS = 6;
 
-async function runHermes(userMessage) {
+async function runHermes(userMessage, history = []) {
   const messages = [
-    { role: 'system', content: HERMES_SYSTEM_PROMPT },
-    { role: 'user', content: userMessage }
+    { role: 'system', content: HERMES_SYSTEM_PROMPT }
   ];
+
+  if (Array.isArray(history)) {
+    history.forEach(msg => {
+      if ((msg.role === 'user' || msg.role === 'assistant') && typeof msg.content === 'string') {
+        messages.push({ role: msg.role, content: msg.content });
+      }
+    });
+  }
+
+  messages.push({ role: 'user', content: userMessage });
 
   for (let round = 0; round < MAX_TOOL_ROUNDS; round++) {
     const response = await client.chat.completions.create({
